@@ -1,44 +1,36 @@
-import { getDirectusArticles } from "./directus";
-import {
-  adaptDirectusArticle,
-  type UnifiedArticle,
-} from "./article-adapter";
+import { getArticles, getPublishedArticles as getFirebasePublishedArticles, type Article } from "./firebase-db";
 
-export async function getPublishedArticles(): Promise<UnifiedArticle[]> {
-  const articles = (await getDirectusArticles()).map(
-    adaptDirectusArticle
-  );
+export type { Article as UnifiedArticle };
 
+export async function getPublishedArticles() {
+  const articles = await getFirebasePublishedArticles();
   return articles.sort(
-    (a, b) => b.pubDate.getTime() - a.pubDate.getTime()
+    (a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime()
   );
 }
 
-export async function getFeaturedArticle(): Promise<UnifiedArticle | undefined> {
+export async function getFeaturedArticle() {
   const articles = await getPublishedArticles();
-  return articles[0];
+  return articles.find((article) => article.featured);
 }
 
-export async function getLatestArticles(
-  limit = 6
-): Promise<UnifiedArticle[]> {
+export async function getLatestArticles(limit = 6) {
   const articles = await getPublishedArticles();
-  const featured = articles[0];
-
   return articles
-    .filter((article) => article.id !== featured?.id)
+    .filter((article) => !article.featured)
     .slice(0, limit);
 }
 
-export function formatArticleDate(date: Date): string {
+export function formatArticleDate(date: Date | string) {
+  const d = typeof date === "string" ? new Date(date) : date;
   return new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "UTC",
-  }).format(date);
+  }).format(d);
 }
 
-export async function getAllPublishedArticles(): Promise<UnifiedArticle[]> {
-  return getPublishedArticles();
+export async function getAllPublishedArticles() {
+  return await getPublishedArticles();
 }

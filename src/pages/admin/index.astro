@@ -1,0 +1,678 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Admin Dashboard — KataKode" description="Panel administrasi KataKode.">
+    <main class="container-site py-12 md:py-20">
+        <div id="auth-container" class="mx-auto max-w-md rounded-3xl border border-border bg-surface p-8 shadow-xl">
+            <div class="text-center">
+                <span class="eyebrow">Admin Access</span>
+                <h1 class="mt-3 text-3xl font-bold tracking-tight">Login Admin</h1>
+                <p class="mt-2 text-sm text-muted">
+                    Masukkan email dan password admin untuk mengelola artikel dan kategori.
+                </p>
+            </div>
+
+            <form id="login-form" class="mt-8 space-y-5">
+                <div>
+                    <label for="admin-email" class="block text-xs font-semibold uppercase tracking-wider text-muted">Email Admin</label>
+                    <input
+                        type="email"
+                        id="admin-email"
+                        required
+                        value="admin@katakode.my.id"
+                        class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                    />
+                </div>
+
+                <div>
+                    <label for="admin-password" class="block text-xs font-semibold uppercase tracking-wider text-muted">Password</label>
+                    <input
+                        type="password"
+                        id="admin-password"
+                        required
+                        placeholder="••••••••"
+                        class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                    />
+                </div>
+
+                <div id="login-error" class="hidden rounded-xl bg-red-500/10 p-3 text-xs text-red-500"></div>
+
+                <button
+                    type="submit"
+                    class="w-full rounded-full bg-foreground py-3.5 text-sm font-semibold text-background transition-colors hover:bg-primary hover:text-white"
+                >
+                    Masuk ke Admin Panel
+                </button>
+            </form>
+            <p class="mt-4 text-center text-xs text-muted">
+                Tip: Jika akun belum terdaftar, sistem akan otomatis mendaftarkan kredensial pertama kali Anda masuk.
+            </p>
+        </div>
+
+        <div id="dashboard-container" class="hidden space-y-12">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
+                <div>
+                    <span class="eyebrow">Control Center</span>
+                    <h1 class="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Dashboard Admin KataKode</h1>
+                    <p class="mt-1 text-sm text-muted" id="user-display-email">Login sebagai admin</p>
+                </div>
+                <button
+                    id="logout-btn"
+                    type="button"
+                    class="rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:border-red-500 hover:text-red-500"
+                >
+                    Keluar (Logout)
+                </button>
+            </div>
+
+            <!-- TABS -->
+            <div class="flex gap-4 border-b border-border">
+                <button
+                    type="button"
+                    data-tab="articles"
+                    class="tab-btn border-b-2 border-primary pb-3 text-sm font-semibold text-primary"
+                >
+                    Kelola Artikel
+                </button>
+                <button
+                    type="button"
+                    data-tab="categories"
+                    class="tab-btn border-b-2 border-transparent pb-3 text-sm font-semibold text-muted hover:text-foreground"
+                >
+                    Kelola Kategori
+                </button>
+            </div>
+
+            <!-- ARTICLES SECTION -->
+            <div id="section-articles" class="space-y-8">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <h2 class="text-2xl font-bold">Daftar Artikel</h2>
+                    <button
+                        type="button"
+                        id="new-article-btn"
+                        class="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white hover:opacity-90"
+                    >
+                        + Buat Artikel Baru
+                    </button>
+                </div>
+
+                <div class="overflow-hidden rounded-2xl border border-border bg-surface">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="border-b border-border bg-background text-xs uppercase tracking-wider text-muted">
+                                <tr>
+                                    <th class="p-4">Cover</th>
+                                    <th class="p-4">Judul</th>
+                                    <th class="p-4">Kategori</th>
+                                    <th class="p-4">Tanggal</th>
+                                    <th class="p-4">Status</th>
+                                    <th class="p-4 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="articles-table-body" class="divide-y divide-border">
+                                <tr>
+                                    <td colspan="6" class="p-8 text-center text-muted">Memuat artikel...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CATEGORIES SECTION -->
+            <div id="section-categories" class="hidden space-y-8">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <h2 class="text-2xl font-bold">Daftar Kategori</h2>
+                    <button
+                        type="button"
+                        id="new-category-btn"
+                        class="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white hover:opacity-90"
+                    >
+                        + Tambah Kategori
+                    </button>
+                </div>
+
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" id="categories-grid">
+                    <p class="text-muted">Memuat kategori...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ARTICLE MODAL -->
+        <div id="article-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm hidden">
+            <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-border bg-surface p-8 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-border pb-4">
+                    <h3 id="article-modal-title" class="text-xl font-bold">Tambah Artikel Baru</h3>
+                    <button type="button" id="close-article-modal" class="text-muted hover:text-foreground">✕</button>
+                </div>
+
+                <form id="article-form" class="mt-6 space-y-5">
+                    <input type="hidden" id="article-id" />
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Judul Artikel</label>
+                        <input type="text" id="article-title" required class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" />
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Slug URL</label>
+                            <input type="text" id="article-slug" required class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Kategori</label>
+                            <select id="article-category" required class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary">
+                                <option value="Web Development">Web Development</option>
+                                <option value="Programming">Programming</option>
+                                <option value="Linux">Linux</option>
+                                <option value="Networking">Networking</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Deskripsi Singkat (Excerpt)</label>
+                        <textarea id="article-description" rows="2" required class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Cover Depan (Upload Gambar atau URL)</label>
+                        <div class="mt-2 flex items-center gap-4">
+                            <input type="file" id="article-cover-file" accept="image/*" class="text-xs text-muted file:mr-4 file:rounded-full file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-primary hover:file:bg-primary/20" />
+                            <input type="text" id="article-cover-url" placeholder="Atau masukkan URL gambar..." class="flex-1 rounded-xl border border-border bg-background px-4 py-2.5 text-xs outline-none focus:border-primary" />
+                        </div>
+                        <input type="hidden" id="article-cover-image" />
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Meta Title (SEO)</label>
+                            <input type="text" id="article-meta-title" placeholder="Otomatis dari judul jika kosong" class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Meta Description (SEO)</label>
+                            <input type="text" id="article-meta-description" placeholder="Otomatis dari Excerpt jika kosong" class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Konten Artikel (Markdown / HTML)</label>
+                        <textarea id="article-content" rows="6" required class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 font-mono text-xs outline-none focus:border-primary"></textarea>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Waktu Baca (menit)</label>
+                            <input type="number" id="article-reading-time" value="5" min="1" required class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Tags (pisahkan koma)</label>
+                            <input type="text" id="article-tags" placeholder="HTML, CSS" class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" />
+                        </div>
+                        <div class="flex items-center gap-6 pt-6">
+                            <label class="flex items-center gap-2 text-sm font-medium">
+                                <input type="checkbox" id="article-featured" class="h-4 w-4 rounded border-border text-primary" />
+                                Pilihan Editor
+                            </label>
+                            <label class="flex items-center gap-2 text-sm font-medium">
+                                <input type="checkbox" id="article-draft" class="h-4 w-4 rounded border-border text-primary" />
+                                Draf
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-3 border-t border-border pt-4">
+                        <button type="button" id="cancel-article-modal" class="rounded-full border border-border px-6 py-2.5 text-sm font-semibold">Batal</button>
+                        <button type="submit" class="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white">Simpan Artikel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- CATEGORY MODAL -->
+        <div id="category-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm hidden">
+            <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-border bg-surface p-8 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-border pb-4">
+                    <h3 id="category-modal-title" class="text-xl font-bold">Tambah Kategori Baru</h3>
+                    <button type="button" id="close-category-modal" class="text-muted hover:text-foreground">✕</button>
+                </div>
+
+                <form id="category-form" class="mt-6 space-y-5">
+                    <input type="hidden" id="category-id" />
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Nama Kategori</label>
+                        <input type="text" id="category-name" required class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Slug URL</label>
+                        <input type="text" id="category-slug" required class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Deskripsi Kategori</label>
+                        <textarea id="category-description" rows="2" class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Cover Depan Kategori (Upload atau URL)</label>
+                        <div class="mt-2 flex items-center gap-4">
+                            <input type="file" id="category-cover-file" accept="image/*" class="text-xs text-muted file:mr-4 file:rounded-full file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-primary hover:file:bg-primary/20" />
+                            <input type="text" id="category-cover-url" placeholder="Atau masukkan URL..." class="flex-1 rounded-xl border border-border bg-background px-4 py-2.5 text-xs outline-none focus:border-primary" />
+                        </div>
+                        <input type="hidden" id="category-cover-image" />
+                    </div>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Meta Title (SEO)</label>
+                            <input type="text" id="category-meta-title" placeholder="Otomatis dari nama" class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Meta Description (SEO)</label>
+                            <input type="text" id="category-meta-description" placeholder="Otomatis dari deskripsi" class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Ikon (Simbol / Emoji)</label>
+                        <input type="text" id="category-icon" value="⌘" required class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary" />
+                    </div>
+
+                    <div class="flex justify-end gap-3 border-t border-border pt-4">
+                        <button type="button" id="cancel-category-modal" class="rounded-full border border-border px-6 py-2.5 text-sm font-semibold">Batal</button>
+                        <button type="submit" class="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white">Simpan Kategori</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</BaseLayout>
+
+<script>
+    import { auth, db } from "../../lib/firebase";
+    import { 
+        signInWithEmailAndPassword, 
+        createUserWithEmailAndPassword, 
+        signOut, 
+        onAuthStateChanged 
+    } from "firebase/auth";
+    import { 
+        collection, 
+        getDocs, 
+        doc, 
+        setDoc, 
+        deleteDoc, 
+        orderBy, 
+        query 
+    } from "firebase/firestore";
+
+    const authContainer = document.getElementById("auth-container");
+    const dashboardContainer = document.getElementById("dashboard-container");
+    const loginForm = document.getElementById("login-form");
+    const loginError = document.getElementById("login-error");
+    const logoutBtn = document.getElementById("logout-btn");
+    const userDisplayEmail = document.getElementById("user-display-email");
+
+    // Tabs
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const sectionArticles = document.getElementById("section-articles");
+    const sectionCategories = document.getElementById("section-categories");
+
+    tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            tabBtns.forEach(b => {
+                b.classList.remove("border-primary", "text-primary");
+                b.classList.add("border-transparent", "text-muted");
+            });
+            btn.classList.add("border-primary", "text-primary");
+            btn.classList.remove("border-transparent", "text-muted");
+
+            const tab = btn.getAttribute("data-tab");
+            if (tab === "articles") {
+                sectionArticles?.classList.remove("hidden");
+                sectionCategories?.classList.add("hidden");
+            } else {
+                sectionArticles?.classList.add("hidden");
+                sectionCategories?.classList.remove("hidden");
+            }
+        });
+    });
+
+    // Auth state
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            authContainer?.classList.add("hidden");
+            dashboardContainer?.classList.remove("hidden");
+            if (userDisplayEmail) userDisplayEmail.textContent = `Login sebagai: ${user.email}`;
+            loadArticles();
+            loadCategories();
+        } else {
+            authContainer?.classList.remove("hidden");
+            dashboardContainer?.classList.add("hidden");
+        }
+    });
+
+    loginForm?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = (document.getElementById("admin-email") as HTMLInputElement).value;
+        const password = (document.getElementById("admin-password") as HTMLInputElement).value;
+        if (loginError) loginError.classList.add("hidden");
+
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+        } catch (err: any) {
+            if (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential" || err.code === "auth/invalid-email") {
+                try {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                    return;
+                } catch (createErr: any) {
+                    if (loginError) {
+                        loginError.textContent = createErr.message;
+                        loginError.classList.remove("hidden");
+                    }
+                }
+            }
+            if (loginError) {
+                loginError.textContent = err.message || "Gagal masuk. Periksa kembali email dan password.";
+                loginError.classList.remove("hidden");
+            }
+        }
+    });
+
+    logoutBtn?.addEventListener("click", async () => {
+        await signOut(auth);
+    });
+
+    // File to base64 helper
+    function fileToBase64(file: File): Promise<string> {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = error => reject(error);
+        });
+    }
+
+    // Data Management
+    let articlesCache: any[] = [];
+    let categoriesCache: any[] = [];
+
+    async function loadArticles() {
+        const tbody = document.getElementById("articles-table-body");
+        if (!tbody) return;
+
+        try {
+            const q = query(collection(db, "articles"), orderBy("pubDate", "desc"));
+            const snap = await getDocs(q);
+            articlesCache = snap.docs.map(d => d.data());
+
+            if (articlesCache.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-muted">Belum ada artikel.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = articlesCache.map(article => `
+                <tr class="hover:bg-background/50">
+                    <td class="p-4">
+                        ${article.coverImage ? `<img src="${article.coverImage}" class="h-10 w-16 rounded-lg object-cover" />` : '<div class="h-10 w-16 rounded-lg bg-primary/10 flex items-center justify-center text-xs text-primary font-bold">&lt;/&gt;</div>'}
+                    </td>
+                    <td class="p-4 font-semibold">${article.title}</td>
+                    <td class="p-4"><span class="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">${article.category}</span></td>
+                    <td class="p-4 text-muted">${new Date(article.pubDate).toLocaleDateString("id-ID")}</td>
+                    <td class="p-4">${article.draft ? '<span class="text-amber-500 font-medium">Draft</span>' : '<span class="text-emerald-500 font-medium">Published</span>'}</td>
+                    <td class="p-4 text-right space-x-2">
+                        <button onclick="window.editArticle('${article.id}')" class="text-primary hover:underline font-medium">Edit</button>
+                        <button onclick="window.deleteArticle('${article.id}')" class="text-red-500 hover:underline font-medium">Hapus</button>
+                    </td>
+                </tr>
+            `).join("");
+        } catch (err) {
+            console.error(err);
+            tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-red-500">Gagal memuat artikel.</td></tr>`;
+        }
+    }
+
+    async function loadCategories() {
+        const grid = document.getElementById("categories-grid");
+        const select = document.getElementById("article-category") as HTMLSelectElement;
+        if (!grid) return;
+
+        try {
+            const snap = await getDocs(collection(db, "categories"));
+            categoriesCache = snap.docs.map(d => d.data());
+
+            if (select) {
+                select.innerHTML = categoriesCache.map(cat => `<option value="${cat.name}">${cat.name}</option>`).join("");
+            }
+
+            if (categoriesCache.length === 0) {
+                grid.innerHTML = `<p class="text-muted">Belum ada kategori.</p>`;
+                return;
+            }
+
+            grid.innerHTML = categoriesCache.map(cat => `
+                <div class="rounded-2xl border border-border bg-surface p-6 flex flex-col justify-between">
+                    <div>
+                        ${cat.coverImage ? `<div class="mb-4 h-32 w-full overflow-hidden rounded-xl"><img src="${cat.coverImage}" class="h-full w-full object-cover" /></div>` : `<div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-lg font-bold text-primary">${cat.icon}</div>`}
+                        <h3 class="text-lg font-bold">${cat.name}</h3>
+                        <p class="mt-2 text-xs text-muted leading-relaxed">${cat.description || '-'}</p>
+                    </div>
+                    <div class="mt-6 flex justify-end gap-3 border-t border-border pt-4 text-xs">
+                        <button onclick="window.editCategory('${cat.id}')" class="text-primary font-semibold hover:underline">Edit</button>
+                        <button onclick="window.deleteCategory('${cat.id}')" class="text-red-500 font-semibold hover:underline">Hapus</button>
+                    </div>
+                </div>
+            `).join("");
+        } catch (err) {
+            console.error(err);
+            grid.innerHTML = `<p class="text-red-500">Gagal memuat kategori.</p>`;
+        }
+    }
+
+    // Article Modal logic
+    const articleModal = document.getElementById("article-modal");
+    const articleForm = document.getElementById("article-form") as HTMLFormElement;
+    const newArticleBtn = document.getElementById("new-article-btn");
+    const closeArticleModal = document.getElementById("close-article-modal");
+    const cancelArticleModal = document.getElementById("cancel-article-modal");
+
+    newArticleBtn?.addEventListener("click", () => {
+        document.getElementById("article-modal-title")!.textContent = "Tambah Artikel Baru";
+        articleForm.reset();
+        (document.getElementById("article-id") as HTMLInputElement).value = "";
+        articleModal?.classList.remove("hidden");
+    });
+
+    closeArticleModal?.addEventListener("click", () => articleModal?.classList.add("hidden"));
+    cancelArticleModal?.addEventListener("click", () => articleModal?.classList.add("hidden"));
+
+    articleForm?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const idInput = (document.getElementById("article-id") as HTMLInputElement).value;
+        const title = (document.getElementById("article-title") as HTMLInputElement).value;
+        const slugInput = (document.getElementById("article-slug") as HTMLInputElement).value;
+        const category = (document.getElementById("article-category") as HTMLSelectElement).value;
+        const description = (document.getElementById("article-description") as HTMLTextAreaElement).value;
+        const content = (document.getElementById("article-content") as HTMLTextAreaElement).value;
+        const readingTime = Number((document.getElementById("article-reading-time") as HTMLInputElement).value) || 5;
+        const tagsInput = (document.getElementById("article-tags") as HTMLInputElement).value;
+        const featured = (document.getElementById("article-featured") as HTMLInputElement).checked;
+        const draft = (document.getElementById("article-draft") as HTMLInputElement).checked;
+
+        const coverUrlInput = (document.getElementById("article-cover-url") as HTMLInputElement).value;
+        const coverFileInput = (document.getElementById("article-cover-file") as HTMLInputElement);
+        let coverImage = (document.getElementById("article-cover-image") as HTMLInputElement).value;
+
+        if (coverFileInput.files && coverFileInput.files[0]) {
+            try {
+                coverImage = await fileToBase64(coverFileInput.files[0]);
+            } catch (err) {
+                console.error("Error converting file to base64:", err);
+            }
+        } else if (coverUrlInput) {
+            coverImage = coverUrlInput;
+        }
+
+        const metaTitleInput = (document.getElementById("article-meta-title") as HTMLInputElement).value;
+        const metaDescInput = (document.getElementById("article-meta-description") as HTMLInputElement).value;
+
+        const metaTitle = metaTitleInput || `${title} — KataKode`;
+        const metaDescription = metaDescInput || description;
+
+        const slug = slugInput ? slugInput.toLowerCase().replace(/[^a-z0-9-_]/g, "-") : title.toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+        const id = idInput || slug;
+        const tags = tagsInput ? tagsInput.split(",").map(t => t.trim()).filter(Boolean) : [];
+
+        const articleData = {
+            id,
+            title,
+            slug,
+            category,
+            description,
+            content,
+            readingTime,
+            tags,
+            featured,
+            draft,
+            coverImage,
+            metaTitle,
+            metaDescription,
+            pubDate: new Date().toISOString()
+        };
+
+        try {
+            await setDoc(doc(db, "articles", id), articleData);
+            articleModal?.classList.add("hidden");
+            loadArticles();
+        } catch (err: any) {
+            alert("Gagal menyimpan artikel: " + err.message);
+        }
+    });
+
+    (window as any).editArticle = (id: string) => {
+        const article = articlesCache.find(a => a.id === id);
+        if (!article) return;
+
+        document.getElementById("article-modal-title")!.textContent = "Edit Artikel";
+        (document.getElementById("article-id") as HTMLInputElement).value = article.id;
+        (document.getElementById("article-title") as HTMLInputElement).value = article.title;
+        (document.getElementById("article-slug") as HTMLInputElement).value = article.slug;
+        (document.getElementById("article-category") as HTMLSelectElement).value = article.category;
+        (document.getElementById("article-description") as HTMLTextAreaElement).value = article.description;
+        (document.getElementById("article-content") as HTMLTextAreaElement).value = article.content;
+        (document.getElementById("article-reading-time") as HTMLInputElement).value = article.readingTime;
+        (document.getElementById("article-tags") as HTMLInputElement).value = (article.tags || []).join(", ");
+        (document.getElementById("article-featured") as HTMLInputElement).checked = !!article.featured;
+        (document.getElementById("article-draft") as HTMLInputElement).checked = !!article.draft;
+        (document.getElementById("article-cover-url") as HTMLInputElement).value = article.coverImage?.startsWith("data:") ? "" : (article.coverImage || "");
+        (document.getElementById("article-cover-image") as HTMLInputElement).value = article.coverImage || "";
+        (document.getElementById("article-meta-title") as HTMLInputElement).value = article.metaTitle || "";
+        (document.getElementById("article-meta-description") as HTMLInputElement).value = article.metaDescription || "";
+
+        articleModal?.classList.remove("hidden");
+    };
+
+    (window as any).deleteArticle = async (id: string) => {
+        if (confirm("Yakin ingin menghapus artikel ini?")) {
+            try {
+                await deleteDoc(doc(db, "articles", id));
+                loadArticles();
+            } catch (err: any) {
+                alert("Gagal menghapus: " + err.message);
+            }
+        }
+    };
+
+    // Category Modal logic
+    const categoryModal = document.getElementById("category-modal");
+    const categoryForm = document.getElementById("category-form") as HTMLFormElement;
+    const newCategoryBtn = document.getElementById("new-category-btn");
+    const closeCategoryModal = document.getElementById("close-category-modal");
+    const cancelCategoryModal = document.getElementById("cancel-category-modal");
+
+    newCategoryBtn?.addEventListener("click", () => {
+        document.getElementById("category-modal-title")!.textContent = "Tambah Kategori Baru";
+        categoryForm.reset();
+        (document.getElementById("category-id") as HTMLInputElement).value = "";
+        categoryModal?.classList.remove("hidden");
+    });
+
+    closeCategoryModal?.addEventListener("click", () => categoryModal?.classList.add("hidden"));
+    cancelCategoryModal?.addEventListener("click", () => categoryModal?.classList.add("hidden"));
+
+    categoryForm?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const idInput = (document.getElementById("category-id") as HTMLInputElement).value;
+        const name = (document.getElementById("category-name") as HTMLInputElement).value;
+        const slugInput = (document.getElementById("category-slug") as HTMLInputElement).value;
+        const description = (document.getElementById("category-description") as HTMLTextAreaElement).value;
+        const icon = (document.getElementById("category-icon") as HTMLInputElement).value || "⌘";
+
+        const coverUrlInput = (document.getElementById("category-cover-url") as HTMLInputElement).value;
+        const coverFileInput = (document.getElementById("category-cover-file") as HTMLInputElement);
+        let coverImage = (document.getElementById("category-cover-image") as HTMLInputElement).value;
+
+        if (coverFileInput.files && coverFileInput.files[0]) {
+            try {
+                coverImage = await fileToBase64(coverFileInput.files[0]);
+            } catch (err) {
+                console.error("Error converting file to base64:", err);
+            }
+        } else if (coverUrlInput) {
+            coverImage = coverUrlInput;
+        }
+
+        const metaTitleInput = (document.getElementById("category-meta-title") as HTMLInputElement).value;
+        const metaDescInput = (document.getElementById("category-meta-description") as HTMLInputElement).value;
+
+        const metaTitle = metaTitleInput || `${name} — KataKode`;
+        const metaDescription = metaDescInput || description;
+
+        const slug = slugInput ? slugInput.toLowerCase().replace(/[^a-z0-9-_]/g, "-") : name.toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+        const id = idInput || slug;
+
+        const categoryData = {
+            id,
+            name,
+            slug,
+            description,
+            icon,
+            coverImage,
+            metaTitle,
+            metaDescription
+        };
+
+        try {
+            await setDoc(doc(db, "categories", id), categoryData);
+            categoryModal?.classList.add("hidden");
+            loadCategories();
+        } catch (err: any) {
+            alert("Gagal menyimpan kategori: " + err.message);
+        }
+    });
+
+    (window as any).editCategory = (id: string) => {
+        const cat = categoriesCache.find(c => c.id === id);
+        if (!cat) return;
+
+        document.getElementById("category-modal-title")!.textContent = "Edit Kategori";
+        (document.getElementById("category-id") as HTMLInputElement).value = cat.id;
+        (document.getElementById("category-name") as HTMLInputElement).value = cat.name;
+        (document.getElementById("category-slug") as HTMLInputElement).value = cat.slug;
+        (document.getElementById("category-description") as HTMLTextAreaElement).value = cat.description || "";
+        (document.getElementById("category-icon") as HTMLInputElement).value = cat.icon || "⌘";
+        (document.getElementById("category-cover-url") as HTMLInputElement).value = cat.coverImage?.startsWith("data:") ? "" : (cat.coverImage || "");
+        (document.getElementById("category-cover-image") as HTMLInputElement).value = cat.coverImage || "";
+        (document.getElementById("category-meta-title") as HTMLInputElement).value = cat.metaTitle || "";
+        (document.getElementById("category-meta-description") as HTMLInputElement).value = cat.metaDescription || "";
+
+        categoryModal?.classList.remove("hidden");
+    };
+
+    (window as any).deleteCategory = async (id: string) => {
+        if (confirm("Yakin ingin menghapus kategori ini?")) {
+            try {
+                await deleteDoc(doc(db, "categories", id));
+                loadCategories();
+            } catch (err: any) {
+                alert("Gagal menghapus: " + err.message);
+            }
+        }
+    };
+</script>

@@ -1,40 +1,35 @@
-import { getDirectusCategories } from "./directus";
+import { getCategories, type Category } from "./firebase-db";
 
-export interface Topic {
+export type Topic = {
   name: string;
   slug: string;
   description: string;
   icon: string;
-}
+};
 
 export async function getAllTopics(): Promise<Topic[]> {
-  const categories = await getDirectusCategories();
-
-  return categories
-    .filter((category) => category.slug?.trim())
-    .map((category) => ({
-      name: category.name,
-      slug: category.slug.trim().toLowerCase(),
-      description:
-        category.description ||
-        `Jelajahi artikel, tutorial, dan pembahasan seputar ${category.name}.`,
-      icon: "◇",
-    }));
+  const categories = await getCategories();
+  return categories.map(cat => ({
+    name: cat.name,
+    slug: cat.slug,
+    description: cat.description || `Jelajahi artikel, tutorial, dan pembahasan seputar ${cat.name}.`,
+    icon: cat.icon || "◇",
+  }));
 }
 
-export function getArticleCategory(article: {
-  category?: string | { name?: string } | null;
-}): string {
-  if (typeof article.category === "string") {
-    return article.category;
+export function getArticleCategory(
+  article: {
+    category?: string;
   }
-
-  return article.category?.name ?? "Umum";
+): string {
+  return article.category ?? "Umum";
 }
 
 export function isArticleInTopic(
-  article: { category?: string | { name?: string } | null },
-  topic: Topic,
+  article: {
+    category?: string;
+  },
+  topic: Topic
 ): boolean {
   return (
     getArticleCategory(article).trim().toLowerCase() ===

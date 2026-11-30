@@ -14,9 +14,9 @@ export const GET: APIRoute = async (context) => {
     items: articles.map((article) => ({
       title: article.title,
       description: article.description,
-      pubDate: article.pubDate,
-      link: `/artikel/${article.id}/`,
-      categories: [article.category],
+      pubDate: new Date(article.pubDate),
+      link: `/artikel/${article.slug}/`,
+      categories: [article.category, ...(article.tags || [])],
     })),
 
     customData: "<language>id-ID</language>",

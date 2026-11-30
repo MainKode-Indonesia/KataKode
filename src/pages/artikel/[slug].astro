@@ -1,81 +1,50 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ReadingProgress from "../../components/ui/ReadingProgress.astro";
-import { getDirectusArticles } from "../../lib/directus";
-import type { DirectusArticle } from "../../lib/directus";
-import { adaptDirectusArticle } from "../../lib/article-adapter";
+import CategoryBadge from "../../components/ui/CategoryBadge.astro";
+import { getArticleBySlug } from "../../lib/firebase-db";
+import { formatArticleDate } from "../../lib/articles";
 import sanitizeHtml from "sanitize-html";
 
-export async function getStaticPaths() {
-  const articles = await getDirectusArticles();
+const { slug } = Astro.params;
+const article = slug ? await getArticleBySlug(slug) : null;
 
-  return articles.map((article) => ({
-    params: { slug: article.slug },
-    props: { article },
-  }));
+if (!article || article.draft) {
+  return new Response("Artikel tidak ditemukan", { status: 404 });
 }
 
-const { article: directusArticle } = Astro.props as {
-  article: DirectusArticle;
-};
+const title = article.title;
+const description = article.description;
+const category = article.category;
+const pubDate = new Date(article.pubDate);
+const readingTime = article.readingTime;
+const tags = article.tags || [];
+const coverImage = article.coverImage;
+const metaTitle = article.metaTitle || `${title} — KataKode`;
+const metaDescription = article.metaDescription || description;
 
-const unified = adaptDirectusArticle(directusArticle);
-
-const {
-  id,
-  title,
-  description,
-  category,
-  pubDate,
-  readingTime,
-  cover,
-} = unified;
-
-const updatedDate = pubDate;
-
-const tags: string[] = [];
-
-const directusHtml = sanitizeHtml(directusArticle.content ?? "", {
+const sanitizedContent = sanitizeHtml(article.content ?? "", {
   allowedTags: [
     ...sanitizeHtml.defaults.allowedTags,
     "img",
     "h1",
     "h2",
     "h3",
-    "h4",
     "pre",
     "code",
-    "br",
-    "figure",
-    "figcaption",
-    "table",
-    "thead",
-    "tbody",
-    "tr",
-    "th",
-    "td",
   ],
   allowedAttributes: {
     ...sanitizeHtml.defaults.allowedAttributes,
     img: ["src", "alt", "title", "width", "height"],
-    a: ["href", "name", "target", "rel"],
     code: ["class"],
-    pre: ["class"],
-    th: ["colspan", "rowspan"],
-    td: ["colspan", "rowspan"],
   },
-  allowedSchemes: ["http", "https", "mailto"],
+  allowedSchemes: ["http", "https", "mailto", "data"],
 });
 
-const date = new Intl.DateTimeFormat("id-ID", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-}).format(pubDate);
+const dateFormatted = formatArticleDate(pubDate);
 
 const articleUrl = new URL(
-  `/artikel/${id}/`,
+  `/artikel/${article.slug}/`,
   Astro.site ?? Astro.url
 ).href;
 
@@ -83,9 +52,10 @@ const articleSchema = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   headline: title,
-  description,
+  description: metaDescription,
+  image: coverImage || "/og-default.svg",
   datePublished: pubDate.toISOString(),
-  dateModified: updatedDate.toISOString(),
+  dateModified: pubDate.toISOString(),
   mainEntityOfPage: articleUrl,
   author: {
     "@type": "Organization",
@@ -100,12 +70,12 @@ const articleSchema = {
 ---
 
 <BaseLayout
-  title={`${title} — KataKode`}
-  description={description}
-  image={cover}
+  title={metaTitle}
+  description={metaDescription}
+  image={coverImage || "/og-default.svg"}
   type="article"
   publishedTime={pubDate.toISOString()}
-  modifiedTime={updatedDate.toISOString()}
+  modifiedTime={pubDate.toISOString()}
 >
   <script
     type="application/ld+json"
@@ -124,7 +94,7 @@ const articleSchema = {
       </a>
 
       <header class="mt-12 border-b border-border pb-10">
-        <span class="eyebrow">{category}</span>
+        <CategoryBadge category={category} />
 
         <h1
           class="mt-5 text-4xl font-bold leading-tight tracking-tight md:text-6xl"
@@ -138,7 +108,7 @@ const articleSchema = {
 
         <div class="mt-7 flex flex-wrap items-center gap-3 text-sm text-muted">
           <time datetime={pubDate.toISOString().slice(0, 10)}>
-            {date}
+            {dateFormatted}
           </time>
 
           <span>•</span>
@@ -146,31 +116,30 @@ const articleSchema = {
         </div>
       </header>
 
-      {cover && (
-        <figure class="mt-8 overflow-hidden rounded-2xl">
-          <img
-            src={cover}
-            alt={`Sampul artikel: ${title}`}
-            class="aspect-[16/9] w-full object-cover"
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-          />
-        </figure>
-      )}
+      {
+        coverImage && (
+          <div class="my-10 overflow-hidden rounded-3xl border border-border shadow-lg">
+            <img src={coverImage} alt={title} class="w-full h-auto object-cover max-h-[480px]" />
+          </div>
+        )
+      }
 
-      <div class="article-content mt-12" set:html={directusHtml}></div>
+      <div class="article-content mt-12 space-y-6 leading-8 text-foreground [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h3]:mt-6 [&_h3]:text-xl [&_h3]:font-bold [&_pre]:rounded-xl [&_pre]:bg-zinc-900 [&_pre]:p-4 [&_pre]:text-zinc-100 [&_code]:font-mono [&_p]:text-muted">
+        <Fragment set:html={sanitizedContent} />
+      </div>
 
       <footer class="mt-16 border-t border-border pt-8">
-        {tags.length > 0 && (
-          <div class="flex flex-wrap gap-2">
-            {tags.map((tag) => (
-              <span class="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
-                #{tag}
-              </span>
-            ))}
-          </div>
-        )}
+        {
+          tags.length > 0 && (
+            <div class="flex flex-wrap gap-2">
+              {tags.map((tag) => (
+                <span class="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          )
+        }
 
         <a
           href="/artikel/"

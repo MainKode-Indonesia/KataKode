@@ -1,0 +1,52 @@
+{
+  "entities": {
+    "Article": {
+      "title": "Article",
+      "description": "Tech blog article with cover image and meta data",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "slug": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "description": { "type": "string", "maxLength": 500 },
+        "content": { "type": "string", "maxLength": 50000 },
+        "category": { "type": "string", "maxLength": 100 },
+        "pubDate": { "type": "string", "maxLength": 50 },
+        "readingTime": { "type": "number" },
+        "featured": { "type": "boolean" },
+        "draft": { "type": "boolean" },
+        "tags": { "type": "array" },
+        "coverImage": { "type": "string" },
+        "metaTitle": { "type": "string", "maxLength": 200 },
+        "metaDescription": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["id", "title", "slug", "content", "category"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Article category with cover image and meta data",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "slug": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "description": { "type": "string", "maxLength": 300 },
+        "icon": { "type": "string", "maxLength": 20 },
+        "coverImage": { "type": "string" },
+        "metaTitle": { "type": "string", "maxLength": 200 },
+        "metaDescription": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["id", "name", "slug"]
+    }
+  },
+  "firestore": {
+    "/articles/{articleId}": {
+      "schema": "Article",
+      "description": "Collection of published and draft articles"
+    },
+    "/categories/{categoryId}": {
+      "schema": "Category",
+      "description": "Collection of article categories"
+    }
+  }
+}
