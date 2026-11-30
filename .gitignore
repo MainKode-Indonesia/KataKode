@@ -33,3 +33,6 @@ dist-test/
 
 # deployment releases
 releases/
+
+# firebase
+firebase-applet-config.json
