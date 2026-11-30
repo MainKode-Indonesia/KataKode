@@ -37,6 +37,20 @@
         "metaDescription": { "type": "string", "maxLength": 300 }
       },
       "required": ["id", "name", "slug"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Article comment by authenticated user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "articleId": { "type": "string", "maxLength": 128 },
+        "authorEmail": { "type": "string", "maxLength": 200 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "content": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "articleId", "authorEmail", "authorUid", "content", "createdAt"]
     }
   },
   "firestore": {
@@ -47,6 +61,10 @@
     "/categories/{categoryId}": {
       "schema": "Category",
       "description": "Collection of article categories"
+    },
+    "/articles/{articleId}/comments/{commentId}": {
+      "schema": "Comment",
+      "description": "Subcollection of comments on articles"
     }
   }
 }

@@ -1,15 +1,18 @@
-
 ---
+import type { Article } from "../../lib/firebase-db";
 import type { UnifiedArticle } from "../../lib/article-adapter";
 import CategoryBadge from "./CategoryBadge.astro";
 import { formatArticleDate } from "../../lib/articles";
 
 interface Props {
-  article: UnifiedArticle;
+  article: Article | (UnifiedArticle & { coverImage?: string });
 }
 
 const { article } = Astro.props;
-const { id, title, description, category, pubDate, readingTime, cover } = article;
+const { id, title, description, category, pubDate, readingTime } = article;
+const cover = "coverImage" in article && article.coverImage ? article.coverImage : "cover" in article ? article.cover : undefined;
+
+const pubDateObj = typeof pubDate === "string" ? new Date(pubDate) : pubDate;
 
 const isNewsUpdate = category.trim().toLowerCase() === "news update";
 ---
@@ -77,8 +80,8 @@ const isNewsUpdate = category.trim().toLowerCase() === "news update";
     </p>
 
     <div class="mt-auto flex flex-wrap items-center gap-2 pt-6 text-xs text-muted">
-      <time datetime={pubDate.toISOString().slice(0, 10)}>
-        {formatArticleDate(pubDate)}
+      <time datetime={pubDateObj.toISOString().slice(0, 10)}>
+        {formatArticleDate(pubDateObj)}
       </time>
 
       <span aria-hidden="true">•</span>
@@ -89,7 +92,7 @@ const isNewsUpdate = category.trim().toLowerCase() === "news update";
     {isNewsUpdate && (
       <time
         data-news-published-at
-        datetime={pubDate.toISOString()}
+        datetime={pubDateObj.toISOString()}
         class="hidden"
       ></time>
     )}

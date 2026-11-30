@@ -25,6 +25,8 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "@types/sanitize-html": "^2.16.2"
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "@types/sanitize-html": "^2.16.2",
+    "eslint": "^10.16.0"
   }
 }

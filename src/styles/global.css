@@ -76,6 +76,7 @@
     .article-content h4 {
         @apply font-bold tracking-tight text-zinc-900;
         line-height: 1.3;
+        scroll-margin-top: 6rem;
     }
 
     .article-content h1 {

@@ -8,11 +8,12 @@ import {
     getAllPublishedArticles,
     formatArticleDate,
 } from "../lib/articles";
-import { topics } from "../data/topics";
+import { getAllTopics } from "../lib/topics";
 import TopicCard from "../components/ui/TopicCard.astro";
-const featuredArticle = await getFeaturedArticle();
 
+const featuredArticle = await getFeaturedArticle();
 const allArticles = await getAllPublishedArticles();
+const topics = await getAllTopics();
 
 const latestArticles = allArticles
     .filter((article) => article.id !== featuredArticle?.id)
@@ -81,10 +82,16 @@ const latestArticles = allArticles
 							class="group relative flex min-h-72 items-center justify-center overflow-hidden bg-[#eeedff] dark:bg-[#1a1830] lg:min-h-[430px]"
 							aria-label={`Baca ${featuredArticle.title}`}
 						>
-							<div class="absolute left-1/4 top-1/4 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
-							<span class="relative text-8xl font-bold text-primary/25 transition-transform duration-500 group-hover:scale-110">
-								&lt;/&gt;
-							</span>
+							{featuredArticle.coverImage ? (
+								<img src={featuredArticle.coverImage} alt={featuredArticle.title} class="absolute inset-0 h-full w-full object-cover" />
+							) : (
+								<>
+									<div class="absolute left-1/4 top-1/4 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
+									<span class="relative text-8xl font-bold text-primary/25 transition-transform duration-500 group-hover:scale-110">
+										&lt;/&gt;
+									</span>
+								</>
+							)}
 						</a>
 						<div class="flex flex-col justify-center p-8 md:p-12">
 							<div>
@@ -138,54 +145,62 @@ const latestArticles = allArticles
 		}
 
 		<!-- TOPICS -->
-		<section class="border-y border-border bg-surface">
-			<div class="container-site section-spacing">
-				<div class="mb-10">
-					<span class="eyebrow">Explore topics</span>
-					<h2
-						class="mt-3 text-3xl font-bold tracking-tight md:text-4xl"
-					>
-						Jelajahi Topik
-					</h2>
-					<p class="mt-3 max-w-xl text-sm leading-7 text-muted">
-						Temukan pembahasan teknologi berdasarkan bidang yang
-						ingin kamu pelajari.
-					</p>
-				</div>
-				<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-					{topics.map((topic) => <TopicCard topic={topic} />)}
-				</div>
-			</div>
-		</section>
+		{
+			topics.length > 0 && (
+				<section class="border-y border-border bg-surface">
+					<div class="container-site section-spacing">
+						<div class="mb-10">
+							<span class="eyebrow">Explore topics</span>
+							<h2
+								class="mt-3 text-3xl font-bold tracking-tight md:text-4xl"
+							>
+								Jelajahi Topik
+							</h2>
+							<p class="mt-3 max-w-xl text-sm leading-7 text-muted">
+								Temukan pembahasan teknologi berdasarkan bidang yang
+								ingin kamu pelajari.
+							</p>
+						</div>
+						<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+							{topics.map((topic) => <TopicCard topic={topic} />)}
+						</div>
+					</div>
+				</section>
+			)
+		}
 
 		<!-- LATEST ARTICLES -->
-		<section class="container-site section-spacing">
-			<div class="mb-10 flex flex-wrap items-end justify-between gap-5">
-				<div>
-					<span class="eyebrow">Fresh perspectives</span>
-					<h2
-						class="mt-3 text-3xl font-bold tracking-tight md:text-4xl"
-					>
-						Artikel Terbaru
-					</h2>
-				</div>
+		{
+			latestArticles.length > 0 && (
+				<section class="container-site section-spacing">
+					<div class="mb-10 flex flex-wrap items-end justify-between gap-5">
+						<div>
+							<span class="eyebrow">Fresh perspectives</span>
+							<h2
+								class="mt-3 text-3xl font-bold tracking-tight md:text-4xl"
+							>
+								Artikel Terbaru
+							</h2>
+						</div>
 
-				<a
-					href="/artikel/"
-					class="text-sm font-semibold text-primary hover:underline"
-				>
-					Semua Artikel →
-				</a>
-			</div>
+						<a
+							href="/artikel/"
+							class="text-sm font-semibold text-primary hover:underline"
+						>
+							Semua Artikel →
+						</a>
+					</div>
 
-			<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-				{
-					latestArticles.map((article) => (
-						<ArticleCard article={article} />
-					))
-				}
-			</div>
-		</section>
+					<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+						{
+							latestArticles.map((article) => (
+								<ArticleCard article={article} />
+							))
+						}
+					</div>
+				</section>
+			)
+		}
 
 		<!-- CLOSING CTA -->
 		<section class="container-site pb-20 md:pb-28">

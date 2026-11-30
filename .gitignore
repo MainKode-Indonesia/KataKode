@@ -13,9 +13,29 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# environment variables
+# environment variables & local secrets
 .env
-.env.production
+.env.*
+!.env.example
+.env.local
+.env.*.local
+secrets/
+
+# firebase & service credentials
+firebase-applet-config.json
+*service-account*.json
+*serviceAccount*.json
+firebase-adminsdk-*.json
+google-services.json
+GoogleService-Info.plist
+
+# private keys & certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
 
 # macOS-specific files
 .DS_Store
@@ -24,12 +44,10 @@ pnpm-debug.log*
 .idea/
 dist-test/
 
-# local environment files
-.env.*
-!.env.example
-
-# temporary backups
+# temporary backups & deploy locks
 *.bak
+*.bak-*
+.deploy.lock
 
 # deployment releases
 releases/

@@ -1,0 +1,134 @@
+---
+import type { TocHeading } from "../../lib/toc";
+
+interface Props {
+  headings: TocHeading[];
+}
+
+const { headings } = Astro.props;
+---
+
+{
+  headings.length > 0 && (
+    <aside
+      class="mt-10 rounded-2xl border border-border bg-surface p-6"
+      aria-label="Daftar isi artikel"
+      data-toc-container
+    >
+      <details open class="group">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+              Daftar Isi
+            </span>
+            <span class="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+              {headings.length} bagian
+            </span>
+          </div>
+          <svg
+            class="h-4 w-4 text-muted transition-transform duration-200 group-open:rotate-180"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+
+        <nav aria-label="Navigasi bagian artikel" class="mt-4 border-t border-border pt-4">
+          <ol class="space-y-2 text-sm">
+            {headings.map((heading) => (
+              <li class={heading.depth === 3 ? "pl-4" : ""}>
+                <a
+                  href={`#${heading.id}`}
+                  data-toc-link={heading.id}
+                  class:list={[
+                    "flex items-start gap-2 rounded-lg py-1 transition-colors hover:text-primary",
+                    heading.depth === 2
+                      ? "font-medium text-foreground"
+                      : "text-muted",
+                  ]}
+                >
+                  <span
+                    class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/40"
+                    aria-hidden="true"
+                  />
+                  <span>{heading.text}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </details>
+    </aside>
+  )
+}
+
+<script>
+  const tocContainers = document.querySelectorAll<HTMLElement>("[data-toc-container]");
+
+  tocContainers.forEach((container) => {
+    const links = Array.from(
+      container.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")
+    );
+    if (links.length === 0) return;
+
+    const setActive = (activeId: string) => {
+      links.forEach((link) => {
+        const isMatch = link.getAttribute("data-toc-link") === activeId;
+        link.classList.toggle("text-primary", isMatch);
+        link.classList.toggle("font-semibold", isMatch);
+      });
+    };
+
+    links.forEach((link) => {
+      link.addEventListener("click", (e) => {
+        const targetId = link.getAttribute("data-toc-link");
+        if (!targetId) return;
+        const targetEl = document.getElementById(targetId);
+        if (!targetEl) return;
+
+        e.preventDefault();
+        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        setActive(targetId);
+        if (history.replaceState) {
+          history.replaceState(null, "", `#${targetId}`);
+        }
+      });
+    });
+
+    const headingElements = links
+      .map((link) => {
+        const id = link.getAttribute("data-toc-link");
+        return id ? document.getElementById(id) : null;
+      })
+      .filter((el): el is HTMLElement => el !== null);
+
+    if ("IntersectionObserver" in window && headingElements.length > 0) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort(
+              (a, b) =>
+                a.boundingClientRect.top - b.boundingClientRect.top
+            );
+
+          if (visible.length > 0) {
+            setActive(visible[0].target.id);
+          }
+        },
+        {
+          rootMargin: "-96px 0px -65% 0px",
+          threshold: 0,
+        }
+      );
+
+      headingElements.forEach((el) => observer.observe(el));
+    }
+  });
+</script>

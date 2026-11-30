@@ -66,6 +66,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
                 </button>
             </div>
 
+            <!-- INLINE NOTIFICATION TOAST -->
+            <div id="admin-toast" class="hidden rounded-2xl border px-5 py-4 text-sm font-medium" role="status" aria-live="polite"></div>
+
             <!-- TABS -->
             <div class="flex gap-4 border-b border-border">
                 <button
@@ -137,6 +140,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
                     <p class="text-muted">Memuat kategori...</p>
                 </div>
             </div>
+
         </div>
 
         <!-- ARTICLE MODAL -->
@@ -196,8 +200,44 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-muted">Konten Artikel (Markdown / HTML)</label>
-                        <textarea id="article-content" rows="6" required class="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 font-mono text-xs outline-none focus:border-primary"></textarea>
+                        <label for="article-content-editor" class="block text-xs font-semibold uppercase tracking-wider text-muted">Isi Artikel</label>
+                        <div class="mt-2 overflow-hidden rounded-xl border border-border bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10">
+                            <div id="editor-toolbar" class="flex flex-wrap items-center gap-1 border-b border-border bg-surface px-3 py-2">
+                                <button type="button" data-cmd="formatBlock" data-value="P" title="Paragraf Normal" class="editor-btn rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-background hover:text-foreground">Paragraf</button>
+                                <button type="button" data-cmd="formatBlock" data-value="H2" title="Heading 2" class="editor-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-muted hover:bg-background hover:text-foreground">H2</button>
+                                <button type="button" data-cmd="formatBlock" data-value="H3" title="Heading 3" class="editor-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-muted hover:bg-background hover:text-foreground">H3</button>
+                                <span class="mx-1 h-4 w-px bg-border"></span>
+                                <button type="button" data-cmd="bold" title="Tebal (Ctrl+B)" class="editor-btn rounded-lg px-2.5 py-1.5 text-xs font-bold text-muted hover:bg-background hover:text-foreground">B</button>
+                                <button type="button" data-cmd="italic" title="Miring (Ctrl+I)" class="editor-btn rounded-lg px-2.5 py-1.5 text-xs italic font-semibold text-muted hover:bg-background hover:text-foreground">I</button>
+                                <button type="button" data-cmd="underline" title="Garis Bawah (Ctrl+U)" class="editor-btn rounded-lg px-2.5 py-1.5 text-xs underline font-semibold text-muted hover:bg-background hover:text-foreground">U</button>
+                                <button type="button" data-cmd="strikeThrough" title="Coret" class="editor-btn rounded-lg px-2.5 py-1.5 text-xs line-through font-semibold text-muted hover:bg-background hover:text-foreground">S</button>
+                                <span class="mx-1 h-4 w-px bg-border"></span>
+                                <button type="button" data-cmd="insertUnorderedList" title="Daftar Poin" class="editor-btn rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-background hover:text-foreground">• List</button>
+                                <button type="button" data-cmd="insertOrderedList" title="Daftar Nomor" class="editor-btn rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-background hover:text-foreground">1. List</button>
+                                <button type="button" data-cmd="formatBlock" data-value="BLOCKQUOTE" title="Kutipan" class="editor-btn rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-background hover:text-foreground">“ Kutipan</button>
+                                <button type="button" data-cmd="formatBlock" data-value="PRE" title="Blok Kode" class="editor-btn rounded-lg px-2.5 py-1.5 font-mono text-xs font-medium text-muted hover:bg-background hover:text-foreground">&lt;/&gt;</button>
+                                <span class="mx-1 h-4 w-px bg-border"></span>
+                                <button type="button" id="editor-link-toggle" title="Sisipkan Tautan" class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-background hover:text-foreground">Link</button>
+                                <button type="button" id="editor-image-toggle" title="Sisipkan Gambar" class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-background hover:text-foreground">Gambar</button>
+                                <button type="button" data-cmd="removeFormat" title="Hapus Format" class="editor-btn rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-background hover:text-foreground">Bersihkan</button>
+                            </div>
+                            <div id="editor-popover" class="hidden flex flex-wrap items-center gap-2 border-b border-border bg-background px-3 py-2">
+                                <input type="url" id="editor-popover-url" placeholder="https://..." class="min-w-[200px] flex-1 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs outline-none focus:border-primary" />
+                                <button type="button" id="editor-popover-apply" class="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white">Sisipkan</button>
+                                <button type="button" id="editor-popover-cancel" class="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted">Batal</button>
+                            </div>
+                            <div
+                                id="article-content-editor"
+                                contenteditable="true"
+                                role="textbox"
+                                aria-multiline="true"
+                                aria-label="Isi Artikel"
+                                data-placeholder="Tulis isi artikel di sini dengan format langsung (tebal, judul, daftar, kutipan, kode, tautan, gambar)..."
+                                class="min-h-[260px] max-h-[460px] overflow-y-auto px-4 py-3 text-sm leading-7 outline-none empty:before:text-muted/60 empty:before:content-[attr(data-placeholder)] [&_h1]:mt-4 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-bold [&_h3]:mt-3 [&_h3]:text-lg [&_h3]:font-bold [&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-primary [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-zinc-900 [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-xs [&_pre]:text-zinc-100 [&_a]:text-primary [&_a]:underline [&_img]:my-3 [&_img]:max-w-full [&_img]:rounded-xl"
+                            ></div>
+                        </div>
+                        <input type="hidden" id="article-content" />
+                        <p id="article-content-error" class="mt-1.5 hidden text-xs text-red-500">Isi artikel tidak boleh kosong.</p>
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-3">
@@ -223,7 +263,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 
                     <div class="flex justify-end gap-3 border-t border-border pt-4">
                         <button type="button" id="cancel-article-modal" class="rounded-full border border-border px-6 py-2.5 text-sm font-semibold">Batal</button>
-                        <button type="submit" class="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white">Simpan Artikel</button>
+                        <button type="submit" id="save-article-btn" class="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white">Simpan Artikel</button>
                     </div>
                 </form>
             </div>
@@ -324,13 +364,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
             btn.classList.remove("border-transparent", "text-muted");
 
             const tab = btn.getAttribute("data-tab");
-            if (tab === "articles") {
-                sectionArticles?.classList.remove("hidden");
-                sectionCategories?.classList.add("hidden");
-            } else {
-                sectionArticles?.classList.add("hidden");
-                sectionCategories?.classList.remove("hidden");
-            }
+            sectionArticles?.classList.toggle("hidden", tab !== "articles");
+            sectionCategories?.classList.toggle("hidden", tab !== "categories");
         });
     });
 
@@ -392,6 +427,29 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     // Data Management
     let articlesCache: any[] = [];
     let categoriesCache: any[] = [];
+
+    const adminToast = document.getElementById("admin-toast");
+    let toastTimer: ReturnType<typeof setTimeout> | null = null;
+
+    function showToast(message: string, tone: "success" | "warning" | "error" = "success") {
+        if (!adminToast) return;
+        if (toastTimer) clearTimeout(toastTimer);
+
+        adminToast.className = "rounded-2xl border px-5 py-4 text-sm font-medium";
+        if (tone === "success") {
+            adminToast.classList.add("border-emerald-500/30", "bg-emerald-500/10", "text-emerald-600", "dark:text-emerald-400");
+        } else if (tone === "warning") {
+            adminToast.classList.add("border-amber-500/30", "bg-amber-500/10", "text-amber-600", "dark:text-amber-400");
+        } else {
+            adminToast.classList.add("border-red-500/30", "bg-red-500/10", "text-red-500");
+        }
+
+        adminToast.textContent = message;
+        adminToast.classList.remove("hidden");
+        toastTimer = setTimeout(() => {
+            adminToast.classList.add("hidden");
+        }, 7000);
+    }
 
     async function loadArticles() {
         const tbody = document.getElementById("articles-table-body");
@@ -465,6 +523,231 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
         }
     }
 
+    // Rich Textarea Editor logic (non-Markdown)
+    const contentEditor = document.getElementById("article-content-editor") as HTMLElement | null;
+    const contentHiddenInput = document.getElementById("article-content") as HTMLInputElement | null;
+    const contentErrorEl = document.getElementById("article-content-error");
+    const editorToolbar = document.getElementById("editor-toolbar");
+    const editorPopover = document.getElementById("editor-popover");
+    const editorPopoverUrl = document.getElementById("editor-popover-url") as HTMLInputElement | null;
+    const editorPopoverApply = document.getElementById("editor-popover-apply");
+    const editorPopoverCancel = document.getElementById("editor-popover-cancel");
+
+    const ALLOWED_EDITOR_TAGS = new Set([
+        "P", "BR", "H1", "H2", "H3", "STRONG", "B", "EM", "I", "U", "S", "DEL",
+        "UL", "OL", "LI", "BLOCKQUOTE", "PRE", "CODE", "A", "IMG", "DIV", "SPAN"
+    ]);
+    let savedSelection: Range | null = null;
+    let popoverMode: "link" | "image" | null = null;
+
+    function isSafeUrl(raw: string, allowDataImage = false): boolean {
+        const trimmed = raw.trim();
+        if (!trimmed) return false;
+        if (allowDataImage && /^data:image\/(png|jpe?g|gif|webp|avif);base64,/i.test(trimmed)) {
+            return true;
+        }
+        try {
+            const parsed = new URL(trimmed);
+            return parsed.protocol === "http:" || parsed.protocol === "https:" || (!allowDataImage && parsed.protocol === "mailto:");
+        } catch {
+            return false;
+        }
+    }
+
+    function sanitizeNodeInto(sourceNode: Node, targetParent: Node) {
+        if (sourceNode.nodeType === Node.TEXT_NODE) {
+            targetParent.appendChild(document.createTextNode(sourceNode.textContent || ""));
+            return;
+        }
+        if (sourceNode.nodeType !== Node.ELEMENT_NODE) return;
+
+        const el = sourceNode as HTMLElement;
+        const tag = el.tagName.toUpperCase();
+
+        if (!ALLOWED_EDITOR_TAGS.has(tag)) {
+            if (tag === "SCRIPT" || tag === "STYLE" || tag === "IFRAME" || tag === "OBJECT") return;
+            Array.from(el.childNodes).forEach((child) => sanitizeNodeInto(child, targetParent));
+            return;
+        }
+
+        const outTag = tag === "DIV" ? "P" : tag.toLowerCase();
+        const cleanEl = document.createElement(outTag);
+
+        if (outTag === "a") {
+            const href = el.getAttribute("href") || "";
+            if (isSafeUrl(href, false)) {
+                cleanEl.setAttribute("href", href);
+                cleanEl.setAttribute("target", "_blank");
+                cleanEl.setAttribute("rel", "noopener noreferrer");
+            }
+        } else if (outTag === "img") {
+            const src = el.getAttribute("src") || "";
+            if (!isSafeUrl(src, true)) return;
+            cleanEl.setAttribute("src", src);
+            const alt = el.getAttribute("alt");
+            if (alt) cleanEl.setAttribute("alt", alt.slice(0, 200));
+        }
+
+        Array.from(el.childNodes).forEach((child) => sanitizeNodeInto(child, cleanEl));
+        targetParent.appendChild(cleanEl);
+    }
+
+    function buildSafeFragmentFromHtml(rawHtml: string): DocumentFragment {
+        const frag = document.createDocumentFragment();
+        const trimmed = rawHtml.trim();
+        if (!trimmed) return frag;
+
+        const hasHtmlTags = /<\/?[a-z][\s\S]*>/i.test(trimmed);
+        if (!hasHtmlTags) {
+            trimmed.split(/\n{2,}/).forEach((block) => {
+                const p = document.createElement("p");
+                const lines = block.split("\n");
+                lines.forEach((line, idx) => {
+                    if (idx > 0) p.appendChild(document.createElement("br"));
+                    p.appendChild(document.createTextNode(line));
+                });
+                frag.appendChild(p);
+            });
+            return frag;
+        }
+
+        const parsed = new DOMParser().parseFromString(trimmed, "text/html");
+        Array.from(parsed.body.childNodes).forEach((child) => sanitizeNodeInto(child, frag));
+        return frag;
+    }
+
+    function setEditorContent(rawContent: string) {
+        if (!contentEditor || !contentHiddenInput) return;
+        contentEditor.replaceChildren(buildSafeFragmentFromHtml(rawContent));
+        syncEditorToInput();
+    }
+
+    function syncEditorToInput() {
+        if (!contentEditor || !contentHiddenInput) return;
+        const text = (contentEditor.textContent || "").trim();
+        const hasImage = !!contentEditor.querySelector("img");
+        if (!text && !hasImage) {
+            contentHiddenInput.value = "";
+        } else {
+            const temp = document.createElement("div");
+            temp.appendChild(buildSafeFragmentFromHtml(contentEditor.innerHTML));
+            contentHiddenInput.value = temp.innerHTML;
+            contentErrorEl?.classList.add("hidden");
+        }
+    }
+
+    function saveCurrentSelection() {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0 && contentEditor?.contains(sel.anchorNode)) {
+            savedSelection = sel.getRangeAt(0).cloneRange();
+        }
+    }
+
+    function restoreSavedSelection() {
+        if (!contentEditor) return;
+        contentEditor.focus();
+        if (savedSelection) {
+            const sel = window.getSelection();
+            sel?.removeAllRanges();
+            sel?.addRange(savedSelection);
+        }
+    }
+
+    contentEditor?.addEventListener("input", syncEditorToInput);
+    contentEditor?.addEventListener("blur", () => {
+        if (contentEditor && !(contentEditor.textContent || "").trim() && !contentEditor.querySelector("img")) {
+            contentEditor.replaceChildren();
+        }
+        syncEditorToInput();
+    });
+    contentEditor?.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const htmlData = e.clipboardData?.getData("text/html") || "";
+        const plainData = e.clipboardData?.getData("text/plain") || "";
+        const frag = buildSafeFragmentFromHtml(htmlData || plainData);
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0) {
+            contentEditor.appendChild(frag);
+        } else {
+            const range = sel.getRangeAt(0);
+            range.deleteContents();
+            range.insertNode(frag);
+            range.collapse(false);
+        }
+        syncEditorToInput();
+    });
+
+    editorToolbar?.querySelectorAll<HTMLButtonElement>(".editor-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const cmd = btn.getAttribute("data-cmd");
+            const val = btn.getAttribute("data-value") || undefined;
+            if (!cmd || !contentEditor) return;
+            contentEditor.focus();
+            document.execCommand(cmd, false, val);
+            syncEditorToInput();
+        });
+    });
+
+    function openEditorPopover(mode: "link" | "image") {
+        saveCurrentSelection();
+        popoverMode = mode;
+        if (editorPopoverUrl) {
+            editorPopoverUrl.value = "";
+            editorPopoverUrl.placeholder = mode === "link" ? "Masukkan URL tautan (https://...)" : "Masukkan URL gambar (https://...)";
+        }
+        editorPopover?.classList.remove("hidden");
+        editorPopoverUrl?.focus();
+    }
+
+    function closeEditorPopover() {
+        popoverMode = null;
+        editorPopover?.classList.add("hidden");
+    }
+
+    document.getElementById("editor-link-toggle")?.addEventListener("click", () => openEditorPopover("link"));
+    document.getElementById("editor-image-toggle")?.addEventListener("click", () => openEditorPopover("image"));
+    editorPopoverCancel?.addEventListener("click", closeEditorPopover);
+
+    editorPopoverApply?.addEventListener("click", () => {
+        const url = editorPopoverUrl?.value.trim() || "";
+        if (!isSafeUrl(url, popoverMode === "image")) {
+            showToast("Masukkan URL yang valid diawali https:// atau http://.", "warning");
+            return;
+        }
+
+        restoreSavedSelection();
+        if (popoverMode === "link") {
+            const sel = window.getSelection();
+            if (sel && sel.isCollapsed) {
+                const link = document.createElement("a");
+                link.href = url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = url;
+                const range = sel.getRangeAt(0);
+                range.insertNode(link);
+                range.collapse(false);
+            } else {
+                document.execCommand("createLink", false, url);
+            }
+        } else if (popoverMode === "image") {
+            const img = document.createElement("img");
+            img.src = url;
+            img.alt = "Gambar artikel";
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0) {
+                const range = sel.getRangeAt(0);
+                range.insertNode(img);
+                range.collapse(false);
+            } else {
+                contentEditor?.appendChild(img);
+            }
+        }
+
+        closeEditorPopover();
+        syncEditorToInput();
+    });
+
     // Article Modal logic
     const articleModal = document.getElementById("article-modal");
     const articleForm = document.getElementById("article-form") as HTMLFormElement;
@@ -476,6 +759,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
         document.getElementById("article-modal-title")!.textContent = "Tambah Artikel Baru";
         articleForm.reset();
         (document.getElementById("article-id") as HTMLInputElement).value = "";
+        setEditorContent("");
+        closeEditorPopover();
+        contentErrorEl?.classList.add("hidden");
         articleModal?.classList.remove("hidden");
     });
 
@@ -484,16 +770,25 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 
     articleForm?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        syncEditorToInput();
+
+        const saveBtn = document.getElementById("save-article-btn") as HTMLButtonElement | null;
         const idInput = (document.getElementById("article-id") as HTMLInputElement).value;
         const title = (document.getElementById("article-title") as HTMLInputElement).value;
         const slugInput = (document.getElementById("article-slug") as HTMLInputElement).value;
         const category = (document.getElementById("article-category") as HTMLSelectElement).value;
         const description = (document.getElementById("article-description") as HTMLTextAreaElement).value;
-        const content = (document.getElementById("article-content") as HTMLTextAreaElement).value;
+        const content = (contentHiddenInput?.value || "").trim();
         const readingTime = Number((document.getElementById("article-reading-time") as HTMLInputElement).value) || 5;
         const tagsInput = (document.getElementById("article-tags") as HTMLInputElement).value;
         const featured = (document.getElementById("article-featured") as HTMLInputElement).checked;
         const draft = (document.getElementById("article-draft") as HTMLInputElement).checked;
+
+        if (!content) {
+            contentErrorEl?.classList.remove("hidden");
+            contentEditor?.focus();
+            return;
+        }
 
         const coverUrlInput = (document.getElementById("article-cover-url") as HTMLInputElement).value;
         const coverFileInput = (document.getElementById("article-cover-file") as HTMLInputElement);
@@ -536,12 +831,23 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
             pubDate: new Date().toISOString()
         };
 
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.textContent = "Menyimpan...";
+        }
+
         try {
             await setDoc(doc(db, "articles", id), articleData);
             articleModal?.classList.add("hidden");
-            loadArticles();
+            await loadArticles();
+            showToast("Artikel berhasil disimpan.", "success");
         } catch (err: any) {
-            alert("Gagal menyimpan artikel: " + err.message);
+            showToast("Gagal menyimpan artikel: " + (err?.message || "Terjadi kesalahan"), "error");
+        } finally {
+            if (saveBtn) {
+                saveBtn.disabled = false;
+                saveBtn.textContent = "Simpan Artikel";
+            }
         }
     });
 
@@ -555,7 +861,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
         (document.getElementById("article-slug") as HTMLInputElement).value = article.slug;
         (document.getElementById("article-category") as HTMLSelectElement).value = article.category;
         (document.getElementById("article-description") as HTMLTextAreaElement).value = article.description;
-        (document.getElementById("article-content") as HTMLTextAreaElement).value = article.content;
+        setEditorContent(article.content || "");
+        closeEditorPopover();
+        contentErrorEl?.classList.add("hidden");
         (document.getElementById("article-reading-time") as HTMLInputElement).value = article.readingTime;
         (document.getElementById("article-tags") as HTMLInputElement).value = (article.tags || []).join(", ");
         (document.getElementById("article-featured") as HTMLInputElement).checked = !!article.featured;
@@ -573,8 +881,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
             try {
                 await deleteDoc(doc(db, "articles", id));
                 loadArticles();
+                showToast("Artikel berhasil dihapus.", "success");
             } catch (err: any) {
-                alert("Gagal menghapus: " + err.message);
+                showToast("Gagal menghapus artikel: " + (err?.message || "Terjadi kesalahan"), "error");
             }
         }
     };
@@ -642,8 +951,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
             await setDoc(doc(db, "categories", id), categoryData);
             categoryModal?.classList.add("hidden");
             loadCategories();
+            showToast("Kategori berhasil disimpan.", "success");
         } catch (err: any) {
-            alert("Gagal menyimpan kategori: " + err.message);
+            showToast("Gagal menyimpan kategori: " + (err?.message || "Terjadi kesalahan"), "error");
         }
     });
 
@@ -670,8 +980,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
             try {
                 await deleteDoc(doc(db, "categories", id));
                 loadCategories();
+                showToast("Kategori berhasil dihapus.", "success");
             } catch (err: any) {
-                alert("Gagal menghapus: " + err.message);
+                showToast("Gagal menghapus kategori: " + (err?.message || "Terjadi kesalahan"), "error");
             }
         }
     };
